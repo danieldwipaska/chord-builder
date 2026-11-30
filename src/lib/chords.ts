@@ -184,17 +184,34 @@ export function getDiatonicChords(musicalKey: string): string[] {
   ];
 }
 
-export function formatChordRowText(chords: ChordPlacement[]): string {
-  if (chords.length === 0) return "";
+export type PositionedChord = ChordPlacement & {
+  renderCol: number;
+};
+
+export function getChordRenderPositions(
+  chords: ChordPlacement[]
+): PositionedChord[] {
+  if (chords.length === 0) return [];
   const sorted = [...chords].sort((a, b) => a.col - b.col);
+  let cursor = 0;
+
+  return sorted.map((chord) => {
+    const targetCol = Math.max(0, chord.col);
+    const minStart = cursor === 0 ? 0 : cursor + 1;
+    const renderCol = Math.max(targetCol, minStart);
+    cursor = renderCol + chord.symbol.length;
+    return { ...chord, renderCol };
+  });
+}
+
+export function formatChordRowText(chords: ChordPlacement[]): string {
+  const positioned = getChordRenderPositions(chords);
+  if (positioned.length === 0) return "";
   let output = "";
 
-  for (const chord of sorted) {
-    const targetCol = Math.max(0, chord.col);
-    const minStart = output.length === 0 ? 0 : output.length + 1;
-    const startCol = Math.max(targetCol, minStart);
-    if (startCol > output.length) {
-      output += " ".repeat(startCol - output.length);
+  for (const chord of positioned) {
+    if (chord.renderCol > output.length) {
+      output += " ".repeat(chord.renderCol - output.length);
     }
     output += chord.symbol;
   }

@@ -222,13 +222,13 @@ export function ChordSheetView({
             const chordRow = formatChordRowText(line.chords);
 
             return (
-              <div key={line.id} className="chord-mono text-[15px] leading-[1.45]">
+              <div key={line.id} className="chord-mono text-[15px] leading-[1.5]">
                 {chordRow && (
                   <div className="whitespace-pre font-bold text-black select-all">
                     {chordRow}
                   </div>
                 )}
-                <div className="whitespace-pre text-zinc-900 min-h-[1.45em]">
+                <div className="whitespace-pre text-zinc-900 min-h-[1.5em]">
                   {line.text || " "}
                 </div>
               </div>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { ChordPlacement, SongLine } from "@/types/song";
 import { CHORD_SYMBOL_REGEX } from "@/lib/validation";
-import { getDiatonicChords } from "@/lib/chords";
+import { getChordRenderPositions, getDiatonicChords } from "@/lib/chords";
 
 const INITIAL_DEMO_LINES: SongLine[] = [
   {
@@ -48,9 +48,15 @@ export function HomeInteractivePreview() {
   const charWidthRef = useRef<number>(9);
 
   useEffect(() => {
-    if (rulerRef.current) {
-      const w = rulerRef.current.getBoundingClientRect().width / 10;
-      if (w > 2) charWidthRef.current = w;
+    const measure = () => {
+      if (rulerRef.current) {
+        const w = rulerRef.current.getBoundingClientRect().width / 20;
+        if (w > 2) charWidthRef.current = w;
+      }
+    };
+    measure();
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(measure);
     }
   }, []);
 
@@ -124,9 +130,9 @@ export function HomeInteractivePreview() {
       <span
         ref={rulerRef}
         aria-hidden="true"
-        className="chord-mono pointer-events-none fixed -top-96 left-0 text-[15px] opacity-0"
+        className="chord-mono pointer-events-none fixed -top-96 left-0 text-[15px] leading-[1.5] opacity-0"
       >
-        0000000000
+        00000000000000000000
       </span>
 
       <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5">
@@ -173,19 +179,19 @@ export function HomeInteractivePreview() {
                     className="pointer-events-none absolute top-0 bottom-0 w-[1ch] bg-zinc-200"
                   />
                 )}
-                {line.chords.map((chord) => (
+                {getChordRenderPositions(line.chords).map((chord) => (
                   <button
                     key={chord.id}
                     type="button"
-                    style={{ left: `${chord.col}ch` }}
+                    style={{ left: `${chord.renderCol}ch` }}
                     onClick={(e) => {
                       e.stopPropagation();
                       openAt(line.id, chord.col, chord);
                     }}
-                    className={`chord-mono absolute top-0.5 z-10 border-l-2 border-black pl-1 pr-1.5 text-[13px] font-bold leading-5 ${
+                    className={`chord-mono absolute top-0 z-10 inline-block whitespace-pre border-b-2 border-black px-0 py-0 text-[15px] font-bold leading-[1.5] ${
                       selected?.chordId === chord.id
-                        ? "bg-black text-white"
-                        : "bg-white text-black hover:bg-black hover:text-white"
+                        ? "bg-black text-white z-20"
+                        : "bg-white/95 text-black hover:bg-black hover:text-white"
                     }`}
                   >
                     {chord.symbol}
@@ -193,7 +199,7 @@ export function HomeInteractivePreview() {
                 ))}
               </div>
 
-              <div className="relative h-7">
+              <div className="relative h-[1.5em]">
                 {activeCol !== null && (
                   <span
                     style={{ left: `${activeCol}ch` }}
@@ -210,7 +216,7 @@ export function HomeInteractivePreview() {
                       )
                     )
                   }
-                  className="chord-mono relative z-10 h-7 w-full bg-transparent p-0 text-[15px] text-black focus:outline-none"
+                  className="chord-mono relative z-10 h-[1.5em] w-full appearance-none border-0 bg-transparent p-0 text-[15px] leading-[1.5] text-black focus:outline-none"
                 />
               </div>
             </div>

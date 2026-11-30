@@ -4,6 +4,7 @@ import {
   transposeChord,
   transposeKey,
   formatChordRowText,
+  getChordRenderPositions,
   exportSongChordPro,
   parseStructuredLyrics,
   shiftChordsOnTextChange,
@@ -30,13 +31,28 @@ test("transposeKey preserves major and minor qualities", () => {
   assert.equal(transposeKey("E", 2), "F#");
 });
 
-test("formatChordRowText aligns chords at exact character columns", () => {
-  const row = formatChordRowText([
+test("formatChordRowText and getChordRenderPositions align chords at exact character columns", () => {
+  const chords = [
     { id: "1", col: 0, symbol: "C" },
     { id: "2", col: 10, symbol: "Am7" },
     { id: "3", col: 20, symbol: "G" },
-  ]);
+  ];
+  const row = formatChordRowText(chords);
   assert.equal(row, "C         Am7       G");
+  const pos = getChordRenderPositions(chords);
+  assert.deepEqual(
+    pos.map((p) => p.renderCol),
+    [0, 10, 20]
+  );
+  // Adjacent collision adds single space consistently
+  const tight = getChordRenderPositions([
+    { id: "a", col: 0, symbol: "Am7" },
+    { id: "b", col: 2, symbol: "G" },
+  ]);
+  assert.deepEqual(
+    tight.map((p) => p.renderCol),
+    [0, 4]
+  );
 });
 
 test("parseStructuredLyrics preserves indentation and extracts ChordPro chords", () => {

@@ -22,6 +22,8 @@ body {
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
+  font-kerning: none;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   tab-size: 4;
 }

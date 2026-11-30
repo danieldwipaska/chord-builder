@@ -37,6 +37,7 @@ import {
   sanitizeSingleLine,
 } from "@/lib/validation";
 import {
+  getChordRenderPositions,
   getDiatonicChords,
   parseStructuredLyrics,
   shiftChordsOnTextChange,
@@ -204,7 +205,7 @@ function ChordEditorInner({
   useEffect(() => {
     const measure = () => {
       if (rulerRef.current) {
-        const w = rulerRef.current.getBoundingClientRect().width / 10;
+        const w = rulerRef.current.getBoundingClientRect().width / 20;
         if (w > 2) {
           charWidthRef.current = w;
         }
@@ -648,13 +649,13 @@ function ChordEditorInner({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      {/* Hidden 10-char monospace ruler to compute exact 1ch pixel width */}
+      {/* Hidden 20-char monospace ruler to compute exact 1ch pixel width */}
       <span
         ref={rulerRef}
         aria-hidden="true"
         className="chord-mono pointer-events-none fixed -top-96 left-0 text-[15px] leading-[1.5] opacity-0"
       >
-        0000000000
+        00000000000000000000
       </span>
 
       {/* Top Action Bar */}
@@ -993,16 +994,30 @@ function ChordEditorInner({
         </div>
       ) : (
         <div className="mt-5">
-          {/* Instructions Banner */}
+          {/* Instructions & Live Column Indicator */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
             <p>
               {mode === "edit"
                 ? "Click the chord track above any letter to place or edit a chord. Type lyrics below with exact spaces and Enter to split lines."
                 : "Chord Tap active: click directly on any letter or trailing beat to anchor a chord on that exact character."}
             </p>
-            <span className="font-mono text-[11px] text-zinc-500">
-              {draft.lines.length} line{draft.lines.length === 1 ? "" : "s"}
-            </span>
+            <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-500">
+              {hoverCol && (
+                <span className="rounded border border-zinc-300 bg-zinc-50 px-2 py-0.5 text-black">
+                  Col {hoverCol.col} ·{" "}
+                  {(() => {
+                    const hl = draft.lines.find(
+                      (l) => l.id === hoverCol.lineId
+                    );
+                    const ch = hl?.text[hoverCol.col];
+                    return ch && ch !== " " ? `"${ch}"` : "space";
+                  })()}
+                </span>
+              )}
+              <span>
+                {draft.lines.length} line{draft.lines.length === 1 ? "" : "s"}
+              </span>
+            </div>
           </div>
 
           {/* Inline Chord Picker Bar (Docked cleanly when a column is selected) */}
@@ -1253,7 +1268,7 @@ function ChordEditorInner({
                           onClick={(e) =>
                             openChordPicker(line.id, getColFromMouseEvent(e))
                           }
-                          className="chord-mono relative h-7 cursor-crosshair select-none border-b border-zinc-200 text-[15px] leading-[1.5]"
+                          className="chord-mono relative h-[1.65em] cursor-crosshair select-none border-b border-zinc-200 text-[15px] leading-[1.5]"
                           title="Click any column to place a chord"
                         >
                           {/* Subtle guide for hovered/selected column */}
@@ -1264,25 +1279,25 @@ function ChordEditorInner({
                             />
                           )}
 
-                          {/* Placed chords */}
-                          {line.chords.map((chord) => {
+                          {/* Placed chords — exact 15px monospace with 0px horizontal offset */}
+                          {getChordRenderPositions(line.chords).map((chord) => {
                             const isSelected =
                               activeTarget?.chordId === chord.id;
                             return (
                               <button
                                 key={chord.id}
                                 type="button"
-                                style={{ left: `${chord.col}ch` }}
+                                style={{ left: `${chord.renderCol}ch` }}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openChordPicker(line.id, chord.col, chord);
                                 }}
-                                className={`chord-mono absolute top-0.5 z-10 inline-flex items-center border-l-2 pl-1 pr-1.5 py-0 text-[13px] font-bold leading-5 transition-colors ${
+                                className={`chord-mono absolute top-0 z-10 inline-block whitespace-pre border-b-2 px-0 py-0 text-[15px] font-bold leading-[1.5] transition-colors ${
                                   isSelected
-                                    ? "border-black bg-black text-white"
-                                    : "border-black bg-white/90 text-black hover:bg-black hover:text-white"
+                                    ? "z-20 border-black bg-black text-white"
+                                    : "border-black bg-white/95 text-black hover:z-20 hover:bg-black hover:text-white"
                                 }`}
-                                title={`${chord.symbol} at column ${chord.col}`}
+                                title={`${chord.symbol} at column ${chord.renderCol}`}
                               >
                                 {chord.symbol}
                               </button>
@@ -1291,7 +1306,7 @@ function ChordEditorInner({
                         </div>
 
                         {/* Lyric Track */}
-                        <div className="relative h-7">
+                        <div className="relative h-[1.5em]">
                           {/* Synchronized column highlight behind/under exact letter */}
                           {highlightCol !== null && (
                             <span
@@ -1316,7 +1331,7 @@ function ChordEditorInner({
                                   getColFromMouseEvent(e)
                                 )
                               }
-                              className="chord-mono relative z-10 h-7 w-full cursor-crosshair select-none whitespace-pre text-[15px] leading-[1.5] text-black"
+                              className="chord-mono relative z-10 h-[1.5em] w-full cursor-crosshair select-none whitespace-pre text-[15px] leading-[1.5] text-black"
                             >
                               {line.text || (
                                 <span className="text-zinc-400">
@@ -1359,7 +1374,7 @@ function ChordEditorInner({
                                 handleLyricInputKeyDown(e, line, index)
                               }
                               placeholder="Type lyrics for this line..."
-                              className="chord-mono relative z-10 h-7 w-full border-0 bg-transparent p-0 text-[15px] leading-[1.5] text-black placeholder:text-zinc-300 focus:outline-none"
+                              className="chord-mono relative z-10 h-[1.5em] w-full appearance-none border-0 bg-transparent p-0 text-[15px] leading-[1.5] text-black placeholder:text-zinc-300 focus:outline-none"
                             />
                           )}
                         </div>
