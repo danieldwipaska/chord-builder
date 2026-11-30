@@ -29,7 +29,7 @@ export function SiteHeader() {
         <Suspense
           fallback={
             <div className="flex items-center gap-3">
-              <span className="h-8 w-16 rounded border border-zinc-200 bg-zinc-50" />
+              <span className="h-9 w-9 sm:h-8 sm:w-16 rounded border border-zinc-200 bg-zinc-50" />
             </div>
           }
         >
