@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { HomeInteractivePreview } from "@/components/home-interactive-preview";
+import { PublicSheetsSection } from "@/components/public-sheets-section";
 
 export default function HomePage() {
   return (
@@ -25,10 +27,10 @@ export default function HomePage() {
                 Open Chord Editor
               </Link>
               <Link
-                href="/register"
+                href="/explore"
                 className="rounded border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-black hover:border-black transition-colors"
               >
-                Create Account
+                Browse Public Sheets
               </Link>
             </div>
           </div>
@@ -40,6 +42,38 @@ export default function HomePage() {
       </section>
 
       <section className="border-t border-zinc-200 bg-zinc-50/50">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-black">
+                Public Chord Sheets
+              </h2>
+              <p className="mt-1 text-sm text-zinc-600">
+                Open any public sheet to transpose, copy, print, or export to
+                PDF.
+              </p>
+            </div>
+            <Link
+              href="/explore"
+              className="font-mono text-xs font-medium text-black underline hover:text-zinc-600"
+            >
+              View full directory →
+            </Link>
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="rounded border border-zinc-200 bg-white p-8 text-sm text-zinc-500">
+                Loading public sheets...
+              </div>
+            }
+          >
+            <PublicSheetsSection showSearch={true} limit={9} />
+          </Suspense>
+        </div>
+      </section>
+
+      <section className="border-t border-zinc-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="border-t border-black pt-4">
@@ -66,12 +100,11 @@ export default function HomePage() {
 
             <div className="border-t border-black pt-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-black">
-                Transpose &amp; Print Ready
+                Transpose &amp; PDF Ready
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                Transpose entire sheets by semitone, export to plain text or
-                ChordPro, share a read-only link, or print clean black-and-white
-                lead sheets.
+                Transpose entire sheets by semitone, export to PDF, plain text,
+                or ChordPro, and publish read-only links for anyone to view.
               </p>
             </div>
           </div>
@@ -82,6 +115,9 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span className="font-mono text-black">CHORDBUILDER</span>
           <div className="flex items-center gap-5">
+            <Link href="/explore" className="hover:text-black">
+              Public Sheets
+            </Link>
             <Link href="/editor" className="hover:text-black">
               Editor
             </Link>

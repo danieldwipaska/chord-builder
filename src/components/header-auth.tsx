@@ -9,8 +9,14 @@ export async function HeaderAuth() {
     return (
       <div className="flex items-center gap-2 sm:gap-3">
         <Link
+          href="/explore"
+          className="sm:hidden px-2 py-1.5 text-sm text-zinc-700 hover:text-black"
+        >
+          Public
+        </Link>
+        <Link
           href="/editor"
-          className="sm:hidden px-2.5 py-1.5 text-sm text-zinc-700 hover:text-black"
+          className="sm:hidden px-2 py-1.5 text-sm text-zinc-700 hover:text-black"
         >
           Editor
         </Link>
@@ -32,6 +38,12 @@ export async function HeaderAuth() {
 
   return (
     <div className="flex items-center gap-3">
+      <Link
+        href="/explore"
+        className="sm:hidden text-sm font-medium text-zinc-700 hover:text-black"
+      >
+        Public
+      </Link>
       <Link
         href="/songs"
         className="sm:hidden text-sm font-medium text-zinc-700 hover:text-black"

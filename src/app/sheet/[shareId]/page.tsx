@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getDb, DatabaseConfigError } from "@/lib/mongodb";
 import { mapSongDocument } from "@/lib/song-mapper";
 import { ChordSheetView } from "@/components/chord-sheet-view";
@@ -68,6 +69,18 @@ async function PublicSheetLoader({
   const song = mapSongDocument(doc);
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+      <div className="no-print mb-5 flex items-center justify-between">
+        <Link
+          href="/explore"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-black transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Public Sheets</span>
+        </Link>
+        <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+          Public Sheet
+        </span>
+      </div>
       <ChordSheetView song={song} allowTranspose={true} />
     </div>
   );

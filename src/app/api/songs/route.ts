@@ -147,6 +147,10 @@ export async function POST(request: NextRequest) {
     const result = await db.collection("songs").insertOne(doc);
     const created = mapSongDocument({ ...doc, _id: result.insertedId });
     revalidatePath("/songs");
+    if (created.isPublic) {
+      revalidatePath("/");
+      revalidatePath("/explore");
+    }
 
     return NextResponse.json(
       { song: created },

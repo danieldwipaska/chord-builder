@@ -14,6 +14,9 @@ export function SiteHeader() {
             CHORDBUILDER
           </Link>
           <nav className="hidden sm:flex items-center gap-5 text-sm text-zinc-600">
+            <Link href="/explore" className="hover:text-black transition-colors">
+              Public Sheets
+            </Link>
             <Link href="/editor" className="hover:text-black transition-colors">
               Editor
             </Link>

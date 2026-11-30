@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDb, DatabaseConfigError } from "@/lib/mongodb";
 import { mapSongDocument } from "@/lib/song-mapper";
 import { ChordSheetView } from "@/components/chord-sheet-view";
+import { CopyShareButton } from "@/components/copy-share-button";
 
 async function SongViewLoader({
   params,
@@ -91,6 +92,10 @@ async function SongViewLoader({
               </>
             )}
           </span>
+
+          {song.isPublic && song.shareId && (
+            <CopyShareButton shareId={song.shareId} />
+          )}
 
           <Link
             href={`/editor/${song.id}`}

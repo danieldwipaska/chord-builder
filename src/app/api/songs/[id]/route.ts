@@ -151,6 +151,11 @@ export async function PATCH(
     revalidatePath("/songs");
     revalidatePath(`/songs/${id}`);
     revalidatePath(`/editor/${id}`);
+    revalidatePath("/");
+    revalidatePath("/explore");
+    if (typeof updated.shareId === "string" && updated.shareId) {
+      revalidatePath(`/sheet/${updated.shareId}`);
+    }
 
     return NextResponse.json(
       { song: mapSongDocument(updated) },
@@ -209,6 +214,9 @@ export async function DELETE(
     }
 
     revalidatePath("/songs");
+    revalidatePath(`/songs/${id}`);
+    revalidatePath("/");
+    revalidatePath("/explore");
 
     return NextResponse.json(
       { deleted: true },
